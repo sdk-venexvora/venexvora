@@ -315,9 +315,8 @@ bot.on('message', async (ctx) => {
       await ctx.reply(messages.signupWaitingOTP(text), { parse_mode: 'MarkdownV2' });
     } catch (err) {
       logger.error(`Submit email failed: ${err.message}`);
-      await ctx.reply(`❌ Gagal kirim email ke Railway: ${err.message}`, { 
-        parse_mode: 'MarkdownV2',
-        ...cancelButton() 
+      await ctx.reply(`❌ Gagal kirim email ke Railway: ${err.message}`, {
+        ...cancelButton()
       });
     }
     return;
