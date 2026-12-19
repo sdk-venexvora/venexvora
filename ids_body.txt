@@ -1,0 +1,7 @@
+id="clock"
+id="listeners"
+id="nowNext"
+id="playBtn"
+id="schedList"
+id="schedule"
+id="tuneSub"

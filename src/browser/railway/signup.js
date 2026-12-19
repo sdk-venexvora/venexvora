@@ -4,8 +4,9 @@ const logger = require('../../utils/logger');
 
 module.exports.RailwaySignup = {
   /**
-   * Step 1: Open login page, fill email, click continue
-   * Returns page + context (kept open for OTP step)
+   * Step 1: Buka halaman login tab email, isi email, klik Continue.
+   * Railway mengirim OTP (kode verifikasi) ke email user.
+   * Returns page + context (dipertahankan untuk step OTP).
    */
   async submitEmail(email) {
     const browser = await browserPool.get();
@@ -16,61 +17,39 @@ module.exports.RailwaySignup = {
     const page = await context.newPage();
 
     try {
-      logger.info(`Membuka halaman login Railway untuk ${email}`);
-      await page.goto(RAILWAY.signupPage, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      logger.info(`Membuka halaman login Railway (tab email) untuk ${email}`);
+      await page.goto(RAILWAY.loginUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
       // Tunggu SPA render
       await page.waitForTimeout(5000);
       const title = await page.title();
       logger.info(`Judul halaman: ${title}`);
 
-      if (title.toLowerCase().includes('just a moment') || title.toLowerCase().includes('cloudflare')) {
-        throw new Error('Halaman diblokir Cloudflare. Coba lagi nanti.');
+      if (title.toLowerCase().includes('just a moment') || title.toLowerCase().includes('attention')) {
+        throw new Error('Diblokir Cloudflare. Coba lagi beberapa menit lagi.');
       }
 
-      // Tunggu email input muncul; kalau timeout, dump HTML untuk debug
-      try {
-        await page.waitForSelector(RAILWAY.emailInput, { timeout: 15000 });
-      } catch (selErr) {
-        const html = await page.content();
-        const fs = require('fs');
-        fs.writeFileSync('/tmp/railway-page.html', html);
-        logger.error('Email input tidak ditemukan. HTML halaman disimpan di /tmp/railway-page.html');
+      // Tunggu input email muncul
+      await page.waitForSelector(RAILWAY.emailInput, { timeout: 20000 });
+      logger.info('Form email ditemukan');
 
-        // Fallback: cari input text apapun yang terlihat
-        const anyInput = await page.locator('input:visible').first();
-        if (await anyInput.count() > 0) {
-          logger.info('Pakai fallback: input pertama yang terlihat');
-          await anyInput.fill(email);
-          await page.keyboard.press('Enter');
-          logger.info('Email terkirim (fallback), menunggu OTP...');
-          return { page, context };
-        }
-        throw new Error('Form login Railway tidak ditemukan. HTML disimpan di /tmp/railway-page.html');
-      }
-
-      // Isi email dan submit
+      // Isi email
       await page.fill(RAILWAY.emailInput, email);
-      logger.info(`Email diisi: ${email}`);
 
-      // Coba klik tombol continue; kalau gagal, tekan Enter
-      try {
-        await page.click(RAILWAY.continueButton, { timeout: 5000 });
-      } catch {
-        logger.info('Tombol continue tidak ketemu, tekan Enter saja');
-        await page.keyboard.press('Enter');
-      }
+      // Klik Continue
+      await page.click(RAILWAY.continueButton);
+      logger.info('Email disubmit ke Railway, OTP dikirim ke inbox email');
 
-      logger.info('Email disubmit, menunggu form OTP...');
-
-      // Tunggu OTP muncul (jangan throw kalau belum — biar user tetap bisa kirim OTP nanti)
+      // Tunggu OTP input muncul (tanda email terkirim) — jangan throw kalau belum
       await page.waitForTimeout(6000);
       const otpVisible = await page.isVisible(RAILWAY.otpInput).catch(() => false);
       logger.info(`Form OTP terlihat: ${otpVisible}`);
 
+      // Simpan debug
+      await page.screenshot({ path: '/tmp/railway-after-email.png' }).catch(() => {});
+
       return { page, context };
     } catch (err) {
-      // Simpan screenshot + HTML untuk debug sebelum tutup
       await page.screenshot({ path: '/tmp/railway-error.png' }).catch(() => {});
       const html = await page.content().catch(() => '');
       if (html) require('fs').writeFileSync('/tmp/railway-error.html', html);
@@ -81,34 +60,28 @@ module.exports.RailwaySignup = {
   },
 
   /**
-   * Step 2: Wait for OTP input, fill OTP, submit
-   * Returns cookies
+   * Step 2: Isi OTP yang dikirim user, submit, ambil cookies.
    */
   async submitOTP(page, otp) {
     logger.info('Menunggu input OTP...');
+    await page.waitForSelector(RAILWAY.otpInput, { timeout: 30000 });
 
-    // Coba selector utama; kalau gagal pakai input visible pertama
-    try {
-      await page.waitForSelector(RAILWAY.otpInput, { timeout: 20000 });
-      await page.fill(RAILWAY.otpInput, otp);
-    } catch {
-      logger.info('OTP selector utama tidak ketemu, pakai input visible pertama');
-      const anyInput = await page.locator('input:visible').first();
-      await anyInput.fill(otp);
-    }
-
+    logger.info('Mengisi OTP...');
+    await page.fill(RAILWAY.otpInput, otp);
     await page.keyboard.press('Enter');
-    logger.info('OTP disubmit, menunggu...');
 
-    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
-    await page.waitForTimeout(3000);
+    // Tunggu redirect ke dashboard (tanda login sukses)
+    await page.waitForTimeout(8000);
+    const url = page.url();
+    logger.info(`URL setelah OTP: ${url}`);
+
+    if (!/dashboard|new|projects/.test(url)) {
+      await page.screenshot({ path: '/tmp/railway-otp-fail.png' }).catch(() => {});
+      throw new Error('OTP kemungkinan salah — tidak redirect ke dashboard');
+    }
 
     const cookies = await page.context().cookies();
-    logger.info(`Diekstrak ${cookies.length} cookie dari Railway`);
-
-    if (cookies.length === 0) {
-      throw new Error('OTP kemungkinan salah — tidak ada cookie yang diterima dari Railway');
-    }
+    logger.info(`Login sukses, ${cookies.length} cookie diambil`);
     return cookies;
   },
 };

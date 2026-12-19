@@ -1,0 +1,4 @@
+INPUT NAMES: token, twofactor_token
+
+--- verifyEmailLogin usage ---
+rationMs:Date.now()-n}),e}return lu.addAction(`email_login.code_sent`,{durationMs:Date.now()-n}),r},verifyEmailLogin:async(e,t,n)=>{let r=Date.now();try{await Pie(e,t,W(n))}catch(e){let t=e instanceof Error?e.message:String(e);throw t!==Fy.TWO_FACTOR_VERIFICATION_ERROR&&lu.addAction(`email_login.verify_failed`,{error:t,durationMs:Date.now()-r}),e}lu.addAction(`email_login.success`,{provider:`railway`,durationMs:Date.now()-r}),N()},loginWithGitHub:async e=>{window.location.href=xy.loginWithGitHub(U(e))},loginWithGoogle:async e=>{window.location.href=xy.loginWithGoogle(U(e))},loginWithApple:asyn

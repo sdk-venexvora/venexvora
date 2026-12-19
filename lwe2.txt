@@ -1,0 +1,7 @@
+occurrences: 2
+=== 727150 ===
+(`/graphql/internal`),graphQLV2Subscription:()=>by(yy(`/graphql/internal`)),loginWithTwoFactor:()=>vy(`/login/two-factor`),adminSudoOktaStepUp:(e,t)=>vy(`/login/admin-sudo/okta?token=${encodeURIComponent(e)}${t?`&next=${encodeURIComponent(t)}`:``}`),loginWithEmailStart:()=>vy(`/login/email/start`),loginWithEmailVerify:()=>vy(`/login/email/verify`),resolveEmailLogin:()=>vy(`/login/email/resolve`),loginWithGitHub:(e,t)=>vy(`/login/github?state=${e??``}${t?.install?`&install=1`:``}`),loginWithGoogle:e=>vy(`/login/google${e?`?state=${e}`:``}`),loginWithApple:e=>vy(`/login/apple${e?`?state=${e}`:``
+
+=== 730233 ===
+r,{method:t,headers:{"content-type":`application/json`,...n?.headers??{}},body:JSON.stringify(e),...n??{}}),Mie=async e=>await Ly({twoFactorLinkingKey:e},`POST`)(xy.loginWithTwoFactor()),Nie=async(e,t)=>await Ly({email:e,turnstileToken:t},`POST`)(xy.loginWithEmailStart()),Pie=async(e,t,n)=>await Ly({...n,challengeId:e,code:t},`POST`)(xy.loginWithEmailVerify()),Fie=async e=>await Ly({email:e},`POST`)(xy.resolveEmailLogin()),Iie=async(e,t)=>await Ly({code:e,state:t},`POST`)(xy.loginWithDiscord()),Lie=async e=>await Ly(e,`POST`)(xy.mcpOauthComplete()),Rie=async e=>{let{token:t}=await Iy(xy.cliTok
+

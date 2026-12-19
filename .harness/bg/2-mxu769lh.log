@@ -1,0 +1,22 @@
+Serving HTTP on :: port 8000 (http://[::]:8000/) ...
+::1 - - [20/Dec/2026 02:31:02] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:31:03] code 404, message File not found
+::1 - - [20/Dec/2026 02:31:03] "GET /favicon.ico HTTP/1.1" 404 -
+::1 - - [20/Dec/2026 02:31:11] "GET /night-shift.html HTTP/1.1" 304 -
+::1 - - [20/Dec/2026 02:31:12] code 404, message File not found
+::1 - - [20/Dec/2026 02:31:12] "GET /favicon.ico HTTP/1.1" 404 -
+::1 - - [20/Dec/2026 02:39:55] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:03] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:03] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:12] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:20] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:27] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:36] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:43] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:43] "HEAD /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:56] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:40:56] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:41:04] "GET /night-shift.html HTTP/1.1" 200 -
+::1 - - [20/Dec/2026 02:41:04] "GET /night-shift.html HTTP/1.1" 200 -
+
+Keyboard interrupt received, exiting.

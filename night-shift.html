@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIGHT SHIFT · radio for the sleepless</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b1022;
+    --ink-2: #101833;
+    --ink-3: #182247;
+    --paper: #e9edf6;
+    --muted: #7e88a6;
+    --amber: #f2a950;
+    --amber-soft: rgba(242, 169, 80, 0.12);
+    --line: rgba(126, 136, 166, 0.28);
+    --on: #7dd6a8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Zilla Slab', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--amber); color: var(--ink); }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.1rem clamp(1.25rem, 5vw, 4rem);
+    background: rgba(11, 16, 34, 0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .brand .dot { color: var(--amber); }
+
+  .onair {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--muted);
+  }
+
+  .onair .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--on);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(125, 214, 168, 0.45); }
+    50% { opacity: 0.55; box-shadow: 0 0 0 7px rgba(125, 214, 168, 0); }
+  }
+
+  /* ---------- shared ---------- */
+  section {
+    padding: clamp(4.5rem, 12vh, 8rem) clamp(1.25rem, 5vw, 4rem);
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .label {
+    color: var(--amber);
+    margin-bottom: 1.6rem;
+    display: block;
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.2rem;
+  }
+
+  .lede {
+    color: var(--muted);
+    font-size: clamp(1.02rem, 2vw, 1.15rem);
+    line-height: 1.65;
+    max-width: 44ch;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    min-height: calc(100vh - 62px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding-top: 3rem;
+    padding-bottom: 5rem;
+  }
+
+  .hero .label { margin-bottom: 2.2rem; }
+
+  h1 {
+    font-size: clamp(3rem, 11vw, 7.5rem);
+    line-height: 0.98;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--amber);
+  }
+
+  .hero .lede {
+    margin-top: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .clock {
+    position: absolute;
+    right: clamp(1.25rem, 5vw, 4rem);
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: right;
+    color: var(--muted);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .clock .time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(4rem, 10vw, 8rem);
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  .clock .tz {
+    margin-top: 0.8rem;
+    font-size: 0.62rem;
+  }
+
+  /* ---------- play button ---------- */
+  .tune-row {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    flex-wrap: wrap;
+  }
+
+  .play-btn {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 1px solid var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.25s ease, background 0.25s ease;
+    flex: none;
+  }
+
+  .play-btn:hover { transform: scale(1.06); background: rgba(242, 169, 80, 0.22); }
+
+  .play-btn svg { width: 30px; height: 30px; fill: currentColor; }
+
+  .play-btn .icon-stop { display: none; }
+
+  .play-btn.playing { background: var(--amber); color: var(--ink); }
+  .play-btn.playing .icon-play { display: none; }
+  .play-btn.playing .icon-stop { display: block; }
+
+  .play-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+
+  .tune-copy .tune-title { font-size: 1.15rem; font-weight: 500; }
+
+  .tune-copy .tune-sub {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 0.25rem;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
+    margin-left: 0.6rem;
+    vertical-align: middle;
+    display: none;
+  }
+
+  .playing-label .eq { display: inline-flex; }
+
+  .eq span {
+    width: 3px;
+    background: var(--amber);
+    animation: bounce 1s ease-in-out infinite;
+  }
+
+  .eq span:nth-child(2) { animation-delay: 0.2s; }
+  .eq span:nth-child(3) { animation-delay: 0.4s; }
+  .eq span:nth-child(4) { animation-delay: 0.6s; }
+
+  @keyframes bounce {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.4rem;
+    left: clamp(1.25rem, 5vw, 4rem);
+    color: var(--muted);
+    font-size: 0.62rem;
+  }
+
+  /* ---------- schedule ---------- */
+  .sched { border-top: 1px solid var(--line); }
+
+  .sched-list {
+    margin-top: 3.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .slot {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.5rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.25s ease, padding-left 0.25s ease;
+  }
+
+  .slot:hover { background: var(--ink-2); padding-left: 1rem; }
+
+  .slot .hrs {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .slot .name { font-size: 1.25rem; font-weight: 500; }
+
+  .slot .desc {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.3rem;
+    max-width: 52ch;
+  }
+
+  .slot .tag {
+    font-size: 0.62rem;
+    color: var(--ink);
+    background: var(--amber);
+    padding: 0.3rem 0.6rem;
+    border-radius: 3px;
+    letter-spacing: 0.14em;
+  }
+
+  .slot.now {
+    background: var(--ink-2);
+    border-left: 2px solid var(--amber);
+    padding-left: 1rem;
+  }
+
+  .slot.now .hrs { color: var(--amber); }
+
+  /* ---------- static / about ---------- */
+  .static {
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(242, 169, 80, 0.05), transparent),
+      var(--ink-2);
+  }
+
+  .static-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .static blockquote {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    line-height: 1.4;
+    font-weight: 400;
+    font-style: italic;
+    text-wrap: balance;
+  }
+
+  .static cite {
+    display: block;
+    margin-top: 1.4rem;
+    font-style: normal;
+    color: var(--muted);
+  }
+
+  .numbers {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .numbers .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--line);
+    gap: 1rem;
+  }
+
+  .numbers .k { color: var(--muted); font-size: 0.9rem; }
+
+  .numbers .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.3rem;
+    color: var(--amber);
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 2.2rem clamp(1.25rem, 5vw, 4rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: var(--muted);
+  }
+
+  footer a {
+    color: var(--paper);
+    text-decoration: none;
+    border-bottom: 1px solid var(--amber);
+    padding-bottom: 1px;
+  }
+
+  footer a:hover { color: var(--amber); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 760px) {
+    .clock { display: none; }
+    .slot { grid-template-columns: 82px 1fr; gap: 1rem; }
+    .slot .tag { grid-column: 2; justify-self: start; margin-top: 0.6rem; }
+    .slot .desc { grid-column: 1 / -1; }
+    .static-grid { grid-template-columns: 1fr; }
+    .onair .txt { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#">NIGHT SHIFT<span class="dot">.</span></a>
+  <div class="onair mono">
+    <span class="pulse"></span>
+    <span class="txt">broadcasting now</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="label mono">88.3 fm · after midnight</span>
+    <h1>Radio for the<br>can't&nbsp;<em>sleep.</em></h1>
+    <p class="lede">Low voices, slow music, and the hum of a transmitter at 3 a.m. Made for the wide-awake, the overthinking, and the happily nocturnal.</p>
+
+    <div class="tune-row">
+      <button class="play-btn" id="playBtn" aria-label="Tune in live" aria-pressed="false">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+      </button>
+      <div class="tune-copy">
+        <div class="tune-title">Tune in live</div>
+        <div class="tune-sub" id="tuneSub">88.3 mhz · <span id="nowNext">checking the schedule…</span></div>
+      </div>
+    </div>
+
+    <div class="clock" aria-hidden="true">
+      <div class="time" id="clock">--:--</div>
+      <div class="tz mono">local time · wherever you are</div>
+    </div>
+
+    <div class="hero-scroll mono">scroll for the schedule ↓</div>
+  </section>
+
+  <section class="sched" id="schedule">
+    <span class="label mono">tonight on night shift</span>
+    <h2>Something on, whatever the hour.</h2>
+    <p class="lede">The lineup repeats every night. The on-air show is highlighted live, based on your clock.</p>
+
+    <div class="sched-list" id="schedList"></div>
+  </section>
+
+  <section class="static">
+    <div class="static-grid">
+      <div>
+        <span class="label mono">why we broadcast</span>
+        <blockquote>
+          “The world assumes you're asleep. We know you're not. So we play the quiet stuff and leave the lights low.”
+          <cite>— the hosts of Night Shift</cite>
+        </blockquote>
+      </div>
+      <div class="numbers" aria-label="Station numbers">
+        <div class="row"><span class="k">Frequency</span><span class="v">88.3 FM</span></div>
+        <div class="row"><span class="k">Hours</span><span class="v">24 / 7</span></div>
+        <div class="row"><span class="k">Founded</span><span class="v">2009</span></div>
+        <div class="row"><span class="k">Listeners right now</span><span class="v" id="listeners">—</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="mono">night shift · built for the dark</span>
+  <span><a href="#schedule">schedule</a> &nbsp;·&nbsp; <a href="mailto:studio@nightshift.example">studio@nightshift.example</a></span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- schedule data ----------
+  const SHOWS = [
+    { start: 0,  end: 2,  name: 'The Long Dark',      desc: 'Ambient drones and tape hiss for the deeply awake.' },
+    { start: 2,  end: 4,  name: 'Insomnia Requests',  desc: 'You write in, we read it out, then we play something slow.' },
+    { start: 4,  end: 6,  name: 'First Light',        desc: 'Soft piano for the last stretch before sunrise.' },
+    { start: 6,  end: 10, name: 'Daylight Rebroadcast', desc: "Yesterday's shows, for the 9-to-5 rebels." },
+    { start: 10, end: 14, name: 'The Quiet Hours',    desc: 'Field recordings from sleeping cities around the world.' },
+    { start: 14, end: 18, name: 'Afternoon Static',   desc: 'Lo-fi beats and the occasional jazz record.' },
+    { start: 18, end: 20, name: 'Dinner & Discord',   desc: 'Talk radio for people who eat dinner late.' },
+    { start: 20, end: 24, name: 'Wind-Down',         desc: 'Slow soul, old vinyl, and a story to send you off.' }
+  ];
+
+  // ---------- safe element lookup ----------
+  const $ = (id) => document.getElementById(id);
+
+  function init() {
+
+  // ---------- live clock + on-air highlight ----------
+  function currentShow(h) {
+    return SHOWS.find(s => h >= s.start && h < s.end);
+  }
+
+  function fmtHour(h) {
+    const suffix = h >= 12 ? 'pm' : 'am';
+    const base = h % 12 === 0 ? 12 : h % 12;
+    return base + ':00 ' + suffix;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const clockEl = $('clock');
+    if (clockEl) clockEl.textContent = hh + ':' + mm;
+
+    const h = now.getHours();
+    const show = currentShow(h);
+
+    document.querySelectorAll('.slot').forEach(el => {
+      el.classList.toggle('now', Number(el.dataset.start) === show.start);
+    });
+
+    const next = SHOWS.find(s => s.start > h) || SHOWS[0];
+    const nowNextEl = $('nowNext');
+    if (nowNextEl) nowNextEl.textContent =
+      'now: ' + show.name + ' · next: ' + next.name + ' at ' + fmtHour(next.start);
+  }
+
+  // build schedule
+  const list = $('schedList');
+  if (list) {
+    SHOWS.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'slot';
+      row.dataset.start = s.start;
+      const tag = (s.start >= 0 && s.start < 6)
+        ? '<span class="tag mono">deep night</span>'
+        : '<span class="tag mono" style="background:transparent;color:var(--muted);border:1px solid var(--line)">' + (s.end - s.start) + ' hrs</span>';
+      row.innerHTML =
+        '<span class="hrs">' + fmtHour(s.start) + '</span>' +
+        '<span class="name">' + s.name + '</span>' + tag +
+        '<span class="desc">' + s.desc + '</span>';
+      list.appendChild(row);
+    });
+  }
+
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // ---------- playful listener count ----------
+  const listeners = $('listeners');
+  const base = 137;
+  function drift() {
+    if (!listeners) return;
+    const n = base + Math.floor(Math.random() * 23);
+    listeners.textContent = n.toLocaleString();
+  }
+  drift();
+  setInterval(drift, 8000);
+
+  // ---------- white noise via WebAudio ----------
+  let audioCtx = null;
+  let noiseSource = null;
+  let gainNode = null;
+  let playing = false;
+
+  const btn = $('playBtn');
+  const sub = $('tuneSub');
+
+  if (btn) {
+    function startNoise() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const ctx = audioCtx;
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // brown-ish noise: softer and deeper than plain white hiss
+      let last = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        data[i] = last * 3.5;
+      }
+
+      noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1100;
+
+      gainNode = ctx.createGain();
+      gainNode.gain.value = 0;
+
+      noiseSource.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      noiseSource.start();
+      gainNode.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 1.2);
+    }
+
+    function stopNoise() {
+      if (!gainNode) return;
+      const ctx = audioCtx;
+      gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
+      const src = noiseSource;
+      setTimeout(() => { try { src.stop(); } catch (e) {} }, 500);
+      noiseSource = null;
+      gainNode = null;
+    }
+
+    btn.addEventListener('click', () => {
+      playing = !playing;
+      btn.classList.toggle('playing', playing);
+      btn.setAttribute('aria-pressed', String(playing));
+      btn.setAttribute('aria-label', playing ? 'Stop listening' : 'Tune in live');
+
+      if (playing) {
+        startNoise();
+        const h = new Date().getHours();
+        if (sub) sub.innerHTML = 'on air · <span class="playing-label">' + currentShow(h).name +
+          '<span class="eq"><span></span><span></span><span></span><span></span></span></span>';
+      } else {
+        stopNoise();
+        updateClock();
+      }
+    });
+  }
+  // jalankan init setelah DOM siap (guard supaya tidak null)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(); // end IIFE
+</script>
+</body>
+</html>

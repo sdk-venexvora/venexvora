@@ -1,0 +1,9 @@
+=== at 1182698 ===
+scription:function(){if(e===`added`){var t=i==null?``:` from ${(0,r.escapeMarkdown)(i)}`;return[`A container connected to ${(0,r.bold)(n)}${t} with a one-time token.`].concat(c(a.length>0?[`It gets members' sign-ins to ${a.map(r.escapeMarkdown).join(`, `)}.`]:[]),[`If your team didn't start it, or y
+
+=== at 2115772 ===
+le:!0}),_$={Alpha:`alpha`,Numeric:`numeric`,Alphanumeric:`alphanumeric`,None:`none`},$le={Password:`password`,Text:`text`},v$={Off:`off`,OneTimeCode:`one-time-code`},y$={numeric:{type:_$.Numeric,regexp:/[^\d]/g,pattern:`\\d{1}`,inputMode:`numeric`},alpha:{type:_$.Alpha,regexp:/[^a-zA-Z]/g,pattern:`[
+
+=== at 2126848 ===
+Bg`:``,i?`opacity-60 cursor-not-allowed`:`cursor-text`),children:e[r]??``},r)),(0,X.jsx)(`input`,{ref:c,type:`text`,inputMode:`numeric`,autoComplete:`one-time-code`,name:`twofactor_token`,value:e,onChange:e=>{d(e.target.value)},onPaste:e=>{e.preventDefault(),d(e.clipboardData.getData(`text`))},onFoc
+
