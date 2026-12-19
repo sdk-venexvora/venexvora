@@ -283,16 +283,43 @@ bot.on('message', async (ctx) => {
   const session = await redis.getSession(userId);
   if (!session) return;
 
-  /* Wizard: Tunggu email */
+  /* Wizard: Tunggu email - submit ke Railway via Puppeteer */
   if (session.step === 'wait_email') {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(text)) {
       await ctx.reply('❌ Format email tidak valid. Coba lagi:', { ...cancelButton() });
       return;
     }
-    ctx.session = { ...session, step: 'wait_otp', email: text, createdAt: Date.now() };
-    await redis.setSession(userId, ctx.session);
-    await ctx.reply(messages.signupWaitingOTP(text), { parse_mode: 'MarkdownV2' });
+
+    await ctx.reply('⏳ Mengirim email ke Railway... tunggu sebentar.');
+
+    try {
+      const { RailwaySignup } = require('../browser/railway/signup');
+      const { page, context } = await RailwaySignup.submitEmail(text);
+      
+      // Store page and context in session for later OTP submission
+      ctx.session = { 
+        ...session, 
+        step: 'wait_otp', 
+        email: text, 
+        createdAt: Date.now(),
+        // Store browser context reference (we'll need to reconstruct)
+        _browserContext: 'pending' // marker
+      };
+      await redis.setSession(userId, ctx.session);
+      
+      // Store page/context globally for this user (simple approach)
+      global.userPages = global.userPages || {};
+      global.userPages[userId] = { page, context };
+      
+      await ctx.reply(messages.signupWaitingOTP(text), { parse_mode: 'MarkdownV2' });
+    } catch (err) {
+      logger.error(`Submit email failed: ${err.message}`);
+      await ctx.reply(`❌ Gagal kirim email ke Railway: ${err.message}`, { 
+        parse_mode: 'MarkdownV2',
+        ...cancelButton() 
+      });
+    }
     return;
   }
 
@@ -308,12 +335,26 @@ bot.on('message', async (ctx) => {
 
     try {
       const { RailwaySignup } = require('../browser/railway/signup');
-      const result = await RailwaySignup.verifyOTP(userId, text, session.email);
+      
+      // Get stored page/context
+      global.userPages = global.userPages || {};
+      const userPage = global.userPages[userId];
+      
+      if (!userPage || !userPage.page) {
+        throw new Error('Sesi browser tidak ditemukan. Silakan mulai ulang dengan /signup');
+      }
+
+      const cookies = await RailwaySignup.submitOTP(userPage.page, text);
+      
+      // Cleanup
+      await userPage.context.close();
+      delete global.userPages[userId];
+      
       ctx.session = {
         ...session,
         step: 'idle',
-        railwayCookies: result.cookies,
-        railwayUserId: result.userId,
+        railwayCookies: cookies,
+        railwayUserId: 'verified',
       };
       await redis.setSession(userId, ctx.session);
       await ctx.reply(messages.signupSuccess(), { ...mainMenu() });
