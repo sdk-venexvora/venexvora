@@ -1,5 +1,5 @@
 const puppeteer = require('puppeteer-core');
-const logger = require('../../utils/logger');
+const logger = require('../utils/logger');
 
 let browserInstance = null;
 
