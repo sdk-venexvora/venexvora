@@ -1,6 +1,5 @@
 const helpers = require('../utils/helpers');
 
-/* Pesan selamat datang dengan quote */
 module.exports.welcome = () =>
   `>*Selamat datang di Railway VPS Bot\\.*
 
@@ -87,6 +86,7 @@ module.exports.vpsSuccess = (details) => {
 > 🔑 Password: \`${password}\`
 
 ⚠️ Simpan password ini dengan aman\\. Password tidak akan ditampilkan lagi melalui bot ini.`;
+};
 
 module.exports.vpsList = (vpsList) => {
   if (!vpsList || vpsList.length === 0) {
@@ -101,7 +101,7 @@ Klik tombol di bawah untuk membuat satu: `;
     text += `• ${statusEmoji} *\`${helpers.escapeMdV2(v.name || v.id)}\`*\n`;
     text += `  🖥️ \`${helpers.escapeMdV2(v.os)}\` | 🌍 \`${helpers.escapeMdV2(v.region)}\`\n`;
     text += `  🔗 \`ssh ${v.user}@${v.ip} -p ${v.port}\`\n`;
-    text += `  🔑 Password: \`••••••••\` (lihat detail saat pembuatan)\n\n`;
+    text += `  🔑 Password: [redacted] (lihat detail saat pembuatan)\n\n`;
   }
   text += 'Pilih VPS untuk melihat aksi:';
   return text;
