@@ -37,7 +37,7 @@ module.exports.signupWaitingOTP = (email) =>
 
 Silakan buka inbox email kamu, cari kode OTP dari Railway, lalu kirim kode 6 digit tersebut ke sini\\.
 
-⏳ Waktu tersisa: _\`5:00\``;
+⏳ Waktu tersisa: \`5:00\``;
 
 module.exports.signupSuccess = () =>
   `✅ *Akun Railway berhasil diverifikasi!*
