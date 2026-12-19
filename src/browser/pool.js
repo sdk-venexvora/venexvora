@@ -1,5 +1,5 @@
 const { playwrightSetup } = require('./playwright_setup');
-const logger = require('../../utils/logger');
+const logger = require('../utils/logger');
 
 module.exports.browserPool = {
   async get() {

@@ -1,8 +1,8 @@
 /**
  * Playwright browser setup for Railway signup automation
- * More reliable than Puppeteer with better selectors and auto-download
  */
 const { chromium } = require('playwright');
+const logger = require('../utils/logger');
 
 let browserInstance = null;
 
