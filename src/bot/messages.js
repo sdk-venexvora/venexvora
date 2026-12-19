@@ -3,7 +3,7 @@ const helpers = require('../utils/helpers');
 module.exports.welcome = () =>
   `>*Selamat datang di Railway VPS Bot\\.*
 
-🤖 Bot ini membantumu membuat akun Railway otomatis dan mendepositkan container VPS (Ubuntu/Debian/Alpine) langsung dari Telegram.
+🤖 Bot ini membantumu membuat akun Railway otomatis dan mendepositkan container VPS \\(Ubuntu\\/Debian\\/Alpine\\) langsung dari Telegram\\.
 
 📋 Perintah yang tersedia:
 /signup \\- Daftar akun Railway
@@ -17,11 +17,11 @@ Pilih menu di bawah untuk memulai:`;
 module.exports.help = () =>
   `>*Panduan Penggunaan\\.*
 
-1️⃣ Klik _📝 Daftar Akun_ → masukkan email → tunggu OTP di email kamu → kirim kode OTP ke sini.
-2️⃣ Klik _🖥️ Buat VPS Baru_ → pilih OS, region, dan spesifikasi → password root akan digenerate otomatis.
-3️⃣ Setelah selesai, detail SSH akan dikirim langsung ke chat ini.
+1️⃣ Klik _📝 Daftar Akun_ → masukkan email → tunggu OTP di email kamu → kirim kode OTP ke sini\\.
+2️⃣ Klik _🖥️ Buat VPS Baru_ → pilih OS, region, dan spesifikasi → password root akan digenerate otomatis\\.
+3️⃣ Setelah selesai, detail SSH akan dikirim langsung ke chat ini\\.
 
-⚠️ _Catatan:_ Semua proses otomatisasi menggunakan Chromium headless. Pastikan kamu tidak membagikan akun Railway ini kepada orang lain.`;
+⚠️ _Catatan:_ Semua proses otomatisasi menggunakan Chromium headless\\. Pastikan kamu tidak membagikan akun Railway ini kepada orang lain\\.`;
 
 module.exports.signupStart = () =>
   `>*Langkah 1\\: Daftar Akun Railway\\.*
@@ -35,13 +35,13 @@ module.exports.signupWaitingOTP = (email) =>
 
 ✅ Email tersimpan: \`${helpers.escapeMdV2(email)}\`
 
-Silakan buka inbox email kamu, cari kode OTP dari Railway, lalu kirim kode 6 digit tersebut ke sini.
+Silakan buka inbox email kamu, cari kode OTP dari Railway, lalu kirim kode 6 digit tersebut ke sini\\.
 
 ⏳ Waktu tersisa: _\`5:00\``;
 
 module.exports.signupSuccess = () =>
   `✅ *Akun Railway berhasil diverifikasi!*
-Session disimpan secara aman. Kamu sekarang dapat membuat VPS baru.`;
+Session disimpan secara aman\\. Kamu sekarang dapat membuat VPS baru\\.`;
 
 module.exports.vpsWizardOS = () =>
   `>*Langkah 1\\: Pilih Sistem Operasi\\.*
@@ -66,14 +66,14 @@ module.exports.vpsConfirm = (os, region, ram, vcpu) =>
 💾 RAM: _\`${ram} MB\`_
 🔢 CPU: _\`${vcpu} vCPU\`_
 
-🔐 Password root akan digenerate otomatis dan ditampilkan sekali saja setelah pembuatan selesai.
+🔐 Password root akan digenerate otomatis dan ditampilkan sekali saja setelah pembuatan selesai\\.
 
 Lanjutkan?`;
 
 module.exports.vpsCreating = () =>
-  `⏳ *Sedang membuat container VPS..._
+  `⏳ *Sedang membuat container VPS\\.\\.\\.*
 
-Proses ini biasanya memakan waktu 2\\-5 menit. Mohon tunggu dan jangan menutup chat ini.`;
+Proses ini biasanya memakan waktu 2\\-5 menit\\. Mohon tunggu dan jangan menutup chat ini\\.`;
 
 module.exports.vpsSuccess = (details) => {
   const { ip, port, user, password, os, region } = details;
@@ -85,7 +85,7 @@ module.exports.vpsSuccess = (details) => {
 > 👤 User: \`${user}\`
 > 🔑 Password: \`${password}\`
 
-⚠️ Simpan password ini dengan aman\\. Password tidak akan ditampilkan lagi melalui bot ini.`;
+⚠️ Simpan password ini dengan aman\\. Password tidak akan ditampilkan lagi melalui bot ini\\.`;
 };
 
 module.exports.vpsList = (vpsList) => {
@@ -95,13 +95,13 @@ module.exports.vpsList = (vpsList) => {
 Klik tombol di bawah untuk membuat satu: `;
   }
 
-  let text = `📦 *Daftar VPS Kamu*\n\n`;
+  let text = `📦 *Daftar VPS Kamu*\\n\\n`;
   for (const v of vpsList) {
     const statusEmoji = v.status === 'online' ? '🟢' : v.status === 'provisioning' ? '🟡' : '🔴';
-    text += `• ${statusEmoji} *\`${helpers.escapeMdV2(v.name || v.id)}\`*\n`;
-    text += `  🖥️ \`${helpers.escapeMdV2(v.os)}\` | 🌍 \`${helpers.escapeMdV2(v.region)}\`\n`;
-    text += `  🔗 \`ssh ${v.user}@${v.ip} -p ${v.port}\`\n`;
-    text += `  🔑 Password: [redacted] (lihat detail saat pembuatan)\n\n`;
+    text += `• ${statusEmoji} *\`${helpers.escapeMdV2(v.name || v.id)}\`*\\n`;
+    text += `  🖥️ \`${helpers.escapeMdV2(v.os)}\` | 🌍 \`${helpers.escapeMdV2(v.region)}\`\\n`;
+    text += `  🔗 \`ssh ${v.user}@${v.ip} -p ${v.port}\`\\n`;
+    text += `  🔑 Password: \`••••••••\` \\(lihat detail saat pembuatan\\)\\n\\n`;
   }
   text += 'Pilih VPS untuk melihat aksi:';
   return text;
