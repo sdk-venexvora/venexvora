@@ -13,7 +13,7 @@ module.exports.RailwaySignup = {
     const page = await context.newPage();
 
     try {
-      logger.info(`Opening Railway signup page for ${email}`);
+      logger.info(`Membuka halaman signup Railway untuk ${email}`);
       await page.goto(selectors.RAILWAY.signupPage, { waitUntil: 'domcontentloaded', timeout: 60000 });
       
       // Wait for email input
@@ -26,7 +26,7 @@ module.exports.RailwaySignup = {
       // Click continue
       await page.click(selectors.RAILWAY.continueButton);
       
-      logger.info(`Email submitted, waiting for OTP input...`);
+      logger.info(`Email terkirim, menunggu OTP...`);
       
       // Return page and context for next step
       return { page, context };
@@ -42,10 +42,10 @@ module.exports.RailwaySignup = {
    */
   async submitOTP(page, otp) {
     try {
-      logger.info('Waiting for OTP input...');
+      logger.info('Menunggu input OTP...');
       await page.waitForSelector(selectors.RAILWAY.otpInput, { timeout: 120000 });
       
-      logger.info('Filling OTP...');
+      logger.info('Mengisi OTP...');
       await page.click(selectors.RAILWAY.otpInput);
       await page.keyboard.type(otp, { delay: 50 });
       await page.keyboard.press('Enter');
@@ -55,7 +55,7 @@ module.exports.RailwaySignup = {
       
       // Extract cookies
       const cookies = await page.context().cookies();
-      logger.info(`Extracted ${cookies.length} cookies from Railway`);
+      logger.info(`Diekstrak ${cookies.length} cookie dari Railway`);
       
       return cookies;
     } catch (err) {
@@ -72,7 +72,7 @@ module.exports.RailwaySignup = {
     let page = null;
     
     try {
-      logger.info(`Starting Railway signup for ${email}`);
+      logger.info(`Mulai signup Railway untuk ${email}`);
       
       // Step 1: Submit email
       const { page: p, context: ctx } = await this.submitEmail(email);
@@ -82,37 +82,18 @@ module.exports.RailwaySignup = {
       // Step 2: Submit OTP (user provides this via Telegram)
       const cookies = await this.submitOTP(page, otp);
       
-      // Get user ID from cookies or page
-      const userId = await this.extractUserId(page);
+      // Get user ID from page
+      const userId = await page.evaluate(() => {
+        return document.body.dataset.userId || localStorage.getItem('railwayUserId') || 'unknown';
+      });
       
       await context.close();
       
       return { cookies, userId };
     } catch (err) {
       if (context) await context.close();
-      logger.error(`Railway signup failed: ${err.message}`);
+      logger.error(`Railway signup gagal: ${err.message}`);
       throw new Error(`Gagal signup Railway: ${err.message}`);
     }
-  },
-
-  async extractUserId(page) {
-    try {
-      // Try to get user ID from localStorage or cookies
-      const userId = await page.evaluate(() => {
-        // Try various ways to get user ID
-        return localStorage.getItem('userId') || 
-               document.querySelector('[data-user-id]')?.dataset.userId ||
-               'unknown';
-      });
-      return userId;
-    } catch {
-      return 'unknown';
-    }
-  },
-
-  async extractCookies(page) {
-    const cookies = await page.context().cookies();
-    logger.info(`Extracted ${cookies.length} cookies from Railway`);
-    return cookies;
   },
 };
