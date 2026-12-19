@@ -1,14 +1,19 @@
-const chalk = require('chalk');
+let chalk;
+try {
+  chalk = require('chalk');
+} catch (e) {
+  chalk = { cyan: (s) => s, yellow: (s) => s, red: (s) => s, gray: (s) => s };
+}
 
 const timestamp = () => new Date().toISOString();
 
 module.exports = {
-  info: (msg) => console.log(`[${timestamp()}] ${chalk.cyan('INFO')}  ${msg}`),
-  warn: (msg) => console.log(`[${timestamp()}] ${chalk.yellow('WARN')}  ${msg}`),
-  error: (msg) => console.error(`[${timestamp()}] ${chalk.red('ERROR')} ${msg}`),
+  info: (msg) => console.log(`[${timestamp()}] INFO  ${msg}`),
+  warn: (msg) => console.log(`[${timestamp()}] WARN  ${msg}`),
+  error: (msg) => console.error(`[${timestamp()}] ERROR ${msg}`),
   debug: (msg) => {
     if (process.env.NODE_ENV === 'development') {
-      console.log(`[${timestamp()}] ${chalk.gray('DEBUG')} ${msg}`);
+      console.log(`[${timestamp()}] DEBUG ${msg}`);
     }
   },
 };
