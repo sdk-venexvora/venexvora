@@ -1,0 +1,20 @@
+{
+  "name": "railway-vps-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot untuk otomatisasi signup Railway + provisioning container VPS via Puppeteer",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "dependencies": {
+    "telegraf": "^4.16.0",
+    "ioredis": "^5.4.0",
+    "puppeteer-core": "^22.0.0",
+    "@sparticuz/chromium": "^121.0.0",
+    "puppeteer-extra": "^3.3.0",
+    "puppeteer-extra-plugin-stealth": "^2.11.0",
+    "dotenv": "^16.3.0",
+    "uuid": "^9.0.0"
+  }
+}
