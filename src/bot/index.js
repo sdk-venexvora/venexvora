@@ -359,8 +359,7 @@ bot.on('message', async (ctx) => {
       await ctx.reply(messages.signupSuccess(), { ...mainMenu() });
     } catch (err) {
       logger.error(`OTP verify failed: ${err.message}`);
-      await ctx.reply(`❌ Gagal verifikasi OTP\\: ${err.message}`, {
-        parse_mode: 'MarkdownV2',
+      await ctx.reply(`❌ Gagal verifikasi OTP: ${err.message}`, {
         ...cancelButton(),
       });
     }
