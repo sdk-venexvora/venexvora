@@ -4,8 +4,8 @@ const logger = require('../../utils/logger');
 
 module.exports.RailwaySignup = {
   /**
-   * Step 1: Buka halaman login tab email, isi email, klik Continue.
-   * Railway mengirim OTP (kode verifikasi) ke email user.
+   * Step 1: Buka halaman login tab email, isi email, tunggu tombol Continue
+   * aktif (Cloudflare Turnstile selesai), lalu klik.
    * Returns page + context (dipertahankan untuk step OTP).
    */
   async submitEmail(email) {
@@ -20,7 +20,6 @@ module.exports.RailwaySignup = {
       logger.info(`Membuka halaman login Railway (tab email) untuk ${email}`);
       await page.goto(RAILWAY.loginUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
-      // Tunggu SPA render
       await page.waitForTimeout(5000);
       const title = await page.title();
       logger.info(`Judul halaman: ${title}`);
@@ -29,25 +28,38 @@ module.exports.RailwaySignup = {
         throw new Error('Diblokir Cloudflare. Coba lagi beberapa menit lagi.');
       }
 
-      // Tunggu input email muncul
       await page.waitForSelector(RAILWAY.emailInput, { timeout: 20000 });
       logger.info('Form email ditemukan');
 
-      // Isi email
       await page.fill(RAILWAY.emailInput, email);
+      logger.info('Email diisi, menunggu Turnstile menyelesaikan verifikasi...');
 
-      // Klik Continue
+      // Tombol Continue disabled sampai Turnstile selesai.
+      // Tunggu maksimal 90 detik sampai tombol enabled.
+      const deadline = Date.now() + 90000;
+      let enabled = false;
+      while (Date.now() < deadline) {
+        enabled = await page.$eval(RAILWAY.continueButton, (b) => !b.disabled).catch(() => false);
+        if (enabled) break;
+        await page.waitForTimeout(2000);
+      }
+
+      if (!enabled) {
+        await page.screenshot({ path: '/tmp/railway-turnstile-fail.png' }).catch(() => {});
+        throw new Error(
+          'Turnstile tidak selesai. Pastikan bot berjalan dengan xvfb (DISPLAY aktif) dan jaringan VPS tidak diblokir Cloudflare.'
+        );
+      }
+
+      logger.info('Tombol Continue aktif, mengklik...');
       await page.click(RAILWAY.continueButton);
       logger.info('Email disubmit ke Railway, OTP dikirim ke inbox email');
 
-      // Tunggu OTP input muncul (tanda email terkirim) — jangan throw kalau belum
       await page.waitForTimeout(6000);
       const otpVisible = await page.isVisible(RAILWAY.otpInput).catch(() => false);
       logger.info(`Form OTP terlihat: ${otpVisible}`);
 
-      // Simpan debug
       await page.screenshot({ path: '/tmp/railway-after-email.png' }).catch(() => {});
-
       return { page, context };
     } catch (err) {
       await page.screenshot({ path: '/tmp/railway-error.png' }).catch(() => {});
@@ -70,7 +82,6 @@ module.exports.RailwaySignup = {
     await page.fill(RAILWAY.otpInput, otp);
     await page.keyboard.press('Enter');
 
-    // Tunggu redirect ke dashboard (tanda login sukses)
     await page.waitForTimeout(8000);
     const url = page.url();
     logger.info(`URL setelah OTP: ${url}`);
